@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tweakbench — configure your VS Code</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="titlebar">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="title"><span class="brand">tweakbench</span></span>
+  </div>
+
+  <div class="main">
+    <div class="activity">
+      <button class="on" title="Show/hide configurator" id="btnPanel">⚙</button>
+      <button title="Reset to base theme" id="btnReset">↺</button>
+    </div>
+
+    <div class="sidebar">
+      <h2>Configurator</h2>
+
+      <details open>
+        <summary>Presets</summary>
+        <div class="presets" id="presets"></div>
+      </details>
+
+      <details open>
+        <summary>Base colors</summary>
+        <div class="rows">
+          <div class="row"><label>Editor background</label><input type="color" data-key="bg" value="#1F2125"></div>
+          <div class="row"><label>Frame (bars, panels)</label><input type="color" data-key="frame" value="#1F2125"></div>
+          <div class="row"><label>Main text</label><input type="color" data-key="text" value="#D6D6D6"></div>
+          <div class="row"><label>Accent</label><input type="color" data-key="accent" value="#F59E57"></div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Syntax</summary>
+        <div class="rows">
+          <div class="row"><label>Keywords</label><input type="color" data-key="kw" value="#82BAF5"></div>
+          <div class="row"><label>Functions &amp; constants</label><input type="color" data-key="fn" value="#F59E57"></div>
+          <div class="row"><label>Strings</label><input type="color" data-key="st" value="#F0D080"></div>
+          <div class="row"><label>Types &amp; tags</label><input type="color" data-key="ty" value="#B28AF5"></div>
+          <div class="row"><label>Variables</label><input type="color" data-key="vr" value="#D6D6D6"></div>
+          <div class="row"><label>Attributes</label><input type="color" data-key="at" value="#B8C0C8"></div>
+          <div class="row"><label>Comments</label><input type="color" data-key="cm" value="#6B6B6B"></div>
+          <div class="row"><label>Global saturation</label><input type="range" id="sat" min="-50" max="50" value="0"><span class="val" id="satVal">0</span></div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Typography</summary>
+        <div class="rows">
+          <div class="row"><label>Font</label>
+            <select id="font">
+              <option>Fira Code</option>
+              <option>JetBrains Mono NL</option>
+              <option>JetBrains Mono</option>
+              <option>CommitMono</option>
+              <option>Monaspace Neon</option>
+              <option>Iosevka</option>
+              <option>Cascadia Code</option>
+              <option>Ioskeley Mono NL</option>
+              <option>SF Mono</option>
+              <option>Menlo</option>
+            </select>
+          </div>
+          <div class="row"><label>Size</label><input type="number" id="fsize" min="9" max="24" step="0.5" value="14"></div>
+          <div class="row"><label>Line height</label><input type="range" id="lheight" min="1.2" max="2.2" step="0.05" value="1.7"><span class="val" id="lhVal">1.7</span></div>
+          <div class="row"><label>Ligatures</label><span class="switch"><input type="checkbox" id="liga"><span class="tr"></span></span></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Editor</summary>
+        <div class="rows">
+          <div class="row"><label>Minimap</label><span class="switch"><input type="checkbox" id="minimap"><span class="tr"></span></span></div>
+          <div class="row"><label>Breadcrumbs</label><span class="switch"><input type="checkbox" id="crumbs"><span class="tr"></span></span></div>
+          <div class="row"><label>Word wrap</label><span class="switch"><input type="checkbox" id="wrap" checked><span class="tr"></span></span></div>
+          <div class="row"><label>Code action lightbulb</label><span class="switch"><input type="checkbox" id="bulb"><span class="tr"></span></span></div>
+          <div class="row"><label>Bracket colorization</label><span class="switch"><input type="checkbox" id="brackets"><span class="tr"></span></span></div>
+          <div class="row"><label>Format on save</label><span class="switch"><input type="checkbox" id="fmtsave"><span class="tr"></span></span></div>
+          <div class="row"><label>Cursor</label>
+            <select id="cursor"><option value="line">line</option><option value="block">block</option><option value="underline">underline</option></select>
+          </div>
+          <div class="row"><label>Tab size</label><input type="number" id="tabsize" min="1" max="8" value="2"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Workbench</summary>
+        <div class="rows">
+          <div class="row"><label>Command center</label><span class="switch"><input type="checkbox" id="cmdcenter"><span class="tr"></span></span></div>
+          <div class="row"><label>Welcome page</label><span class="switch"><input type="checkbox" id="welcome"><span class="tr"></span></span></div>
+          <div class="row"><label>Borderless tabs</label><span class="switch"><input type="checkbox" id="flatTabs" checked><span class="tr"></span></span></div>
+          <div class="row"><label>Window zoom</label><input type="range" id="zoom" min="-2" max="2" step="0.5" value="-0.5"><span class="val" id="zoomVal">-0.5</span></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Integrated terminal</summary>
+        <div class="rows">
+          <div class="row"><label>ANSI palette from syntax</label><span class="switch"><input type="checkbox" id="ansi" checked><span class="tr"></span></span></div>
+          <div class="row"><label>Block cursor</label><span class="switch"><input type="checkbox" id="tcursor" checked><span class="tr"></span></span></div>
+          <div class="row"><label>No blinking</label><span class="switch"><input type="checkbox" id="tblink" checked><span class="tr"></span></span></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="editorarea">
+      <div class="tabs" id="tabs">
+        <div class="tab on" data-pane="pCode" data-file="app.jsx">app.jsx</div>
+        <div class="tab" data-pane="pCode" data-file="index.html">index.html</div>
+        <div class="tab" data-pane="pCode" data-file="styles.css">styles.css</div>
+        <div class="tab" data-pane="pCode" data-file="main.js">main.js</div>
+        <div class="tab" data-pane="pTerm">terminal</div>
+        <div class="tab" data-pane="pJson">settings.json</div>
+      </div>
+      <div class="breadcrumbs" id="bc" hidden><span>src</span>›<span id="bcFile" style="color:var(--dim)">app.jsx</span></div>
+
+      <div class="panes">
+        <div class="pane on" id="pCode">
+          <div class="code">
+            <div class="gutter" id="gutter"></div>
+            <div class="src" id="src"></div>
+          </div>
+          <div class="minimap" id="mini" hidden></div>
+        </div>
+
+        <div class="pane" id="pTerm"><div class="term" id="termOut"></div></div>
+
+        <div class="pane" id="pJson">
+          <div class="json">
+            <div class="jsonbar">
+              <button class="btn primary" id="btnCopy">Copy settings.json</button>
+              <button class="btn" id="btnDl">Download</button>
+              <span class="hint">Paste it via Cmd+Shift+P → “Open User Settings (JSON)”</span>
+            </div>
+            <pre class="jsonout" id="jsonOut"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span id="swatches"></span>
+    <span class="right">
+      <span id="stFont">Fira Code 14</span>
+      <span>UTF-8</span>
+      <span id="stLang">JavaScript React</span>
+    </span>
+  </div>
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
