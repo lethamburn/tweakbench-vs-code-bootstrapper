@@ -1,62 +1,62 @@
 # Tweakbench
 
-Configurador visual de VS Code. Ajustas colores, tipografía y comportamiento sobre una réplica del editor que se actualiza en vivo, y te llevas un `settings.json` listo para pegar en tu configuración real.
+Visual VS Code configurator. You tweak colors, typography, and behavior on a live-updating replica of the editor, and walk away with a `settings.json` ready to paste into your real configuration.
 
-La idea surge de un problema concreto: configurar bien VS Code implica elegir colores leyendo códigos hexadecimales, probar fuentes editando settings a mano y descubrir tarde que la mitad de las opciones no hacen lo que esperabas. Aquí todo se ve antes de aplicarse.
+The idea comes from a concrete problem: properly configuring VS Code means picking colors by reading hex codes, trying out fonts by editing settings by hand, and finding out too late that half the options don't do what you expected. Here, everything is visible before it's applied.
 
-## Ejecutar
+## Running
 
-No hay dependencias ni build. Solo necesita servirse por HTTP porque usa módulos ES (abrir el `index.html` con doble clic no funciona en Chrome por las restricciones de CORS sobre `file://`).
+There are no dependencies and no build step. It just needs to be served over HTTP because it uses ES modules (double-clicking `index.html` doesn't work in Chrome due to CORS restrictions on `file://`).
 
-Cualquiera de estas opciones vale:
+Any of these options will do:
 
 ```sh
 npx serve .
 python3 -m http.server 8000
 ```
 
-O desde VS Code, botón derecho sobre `index.html` → *Open with Live Server*.
+Or from VS Code, right-click `index.html` → *Open with Live Server*.
 
-## Uso
+## Usage
 
-La interfaz replica el layout de VS Code: activity bar, panel lateral de controles, editor con pestañas y status bar.
+The interface replicates the VS Code layout: activity bar, side panel with controls, tabbed editor, and status bar.
 
-1. Parte de un preset (sección *Presets*) o directamente de los controles. Cosecha es el tema por defecto; el resto son paletas conocidas (Catppuccin, Rosé Pine, Tokyo Night, Nord...) que sirven como punto de partida.
-2. Ajusta los colores de sintaxis por rol: keywords, funciones, strings, tipos, variables, atributos y comentarios. El slider de saturación global mueve toda la paleta a la vez manteniendo la armonía entre roles.
-3. Cambia entre las pestañas `app.jsx`, `index.html`, `styles.css` y `main.js` para ver la paleta aplicada a cada lenguaje. Una paleta que funciona en JS puede caerse en CSS, donde los colores se reparten de otra forma.
-4. La pestaña `terminal` muestra la paleta ANSI que se deriva automáticamente de tus colores de sintaxis.
-5. En `settings.json` está el resultado final generándose en tiempo real. *Copy* lo lleva al portapapeles; *Download* lo descarga.
+1. Start from a preset (*Presets* section) or go straight to the controls. Cosecha is the default theme; the rest are well-known palettes (Catppuccin, Rosé Pine, Tokyo Night, Nord...) that serve as starting points.
+2. Adjust syntax colors by role: keywords, functions, strings, types, variables, attributes, and comments. The global saturation slider shifts the whole palette at once while keeping the harmony between roles.
+3. Switch between the `app.jsx`, `index.html`, `styles.css`, and `main.js` tabs to see the palette applied to each language. A palette that works in JS can fall apart in CSS, where colors are distributed differently.
+4. The `terminal` tab shows the ANSI palette automatically derived from your syntax colors.
+5. The `settings.json` tab shows the final output being generated in real time. *Copy* puts it on the clipboard; *Download* saves it as a file.
 
-Para aplicarlo en VS Code: `Cmd+Shift+P` → *Open User Settings (JSON)* y pega el contenido. Los colores van scoped al tema Vesper (`[Vesper]`), así que conviene tener instalada esa extensión como base; si usas otro tema, cambia el nombre del scope en el JSON generado.
+To apply it in VS Code: `Cmd+Shift+P` → *Open User Settings (JSON)* and paste the content. The colors are scoped to the Vesper theme (`[Vesper]`), so it's best to have that extension installed as a base; if you use a different theme, change the scope name in the generated JSON.
 
-El engranaje de la activity bar pliega el panel de controles para ver el preview a pantalla completa. El botón ↺ restaura el preset por defecto.
+The gear icon in the activity bar collapses the controls panel to view the preview full screen. The ↺ button restores the default preset.
 
-## Estructura
+## Structure
 
 ```
 tweakbench/
-├── index.html        Markup de la interfaz
-├── styles.css        Estilos (el propio configurador usa las variables que edita)
+├── index.html        Interface markup
+├── styles.css        Styles (the configurator itself uses the variables it edits)
 └── js/
-    ├── app.js        Estado, render y eventos. Punto de entrada
-    ├── colors.js     Conversión hex/HSL y transformaciones (lighten, saturate)
-    ├── presets.js    Paletas predefinidas y claves de sintaxis
-    ├── samples.js    Muestras de código por lenguaje
-    └── settings.js   Construcción del settings.json a partir de paleta + formulario
+    ├── app.js        State, rendering, and events. Entry point
+    ├── colors.js     Hex/HSL conversion and transformations (lighten, saturate)
+    ├── presets.js    Predefined palettes and syntax keys
+    ├── samples.js    Code samples per language
+    └── settings.js   Builds the settings.json from palette + form
 ```
 
-El flujo de datos es de una sola dirección: los controles mutan un objeto de estado (`colors`, `sat`, `file`), y `renderAll()` proyecta ese estado sobre tres destinos a la vez: las custom properties de CSS (que repintan el preview), el minimap y terminal simulados, y el JSON de salida. No hay framework ni dependencias; el DOM del preview se recolorea vía variables CSS, así que el coste de cada cambio es mínimo.
+Data flows in a single direction: the controls mutate a state object (`colors`, `sat`, `file`), and `renderAll()` projects that state onto three targets at once: the CSS custom properties (which repaint the preview), the simulated minimap and terminal, and the output JSON. There's no framework and no dependencies; the preview DOM is recolored via CSS variables, so the cost of each change is minimal.
 
-`settings.js` es una función pura: recibe la paleta efectiva y los valores del formulario, devuelve el objeto de settings. Todo lo que emite es API oficial de configuración de VS Code (`workbench.colorCustomizations`, `editor.tokenColorCustomizations`, settings de editor y terminal), nada de parches ni CSS inyectado.
+`settings.js` is a pure function: it takes the effective palette and the form values, and returns the settings object. Everything it emits is official VS Code configuration API (`workbench.colorCustomizations`, `editor.tokenColorCustomizations`, editor and terminal settings) — no patches, no injected CSS.
 
-## Ampliar
+## Extending
 
-- **Añadir un preset**: una entrada más en `PRESETS` (`js/presets.js`) con las once claves de color. Aparece solo en la interfaz.
-- **Añadir una muestra de lenguaje**: una entrada en `SAMPLES` (`js/samples.js`) con `lang` y `lines` (HTML con spans de las clases `kw`, `fn`, `st`, `ty`, `vr`, `at`, `cm`) y su pestaña correspondiente en `index.html` con `data-file`.
-- **Añadir un control**: el input en `index.html`, su lectura en `readForm()` (`js/app.js`) y la clave que genera en `buildSettings()` (`js/settings.js`).
+- **Add a preset**: one more entry in `PRESETS` (`js/presets.js`) with the eleven color keys. It shows up in the interface automatically.
+- **Add a language sample**: an entry in `SAMPLES` (`js/samples.js`) with `lang` and `lines` (HTML with spans using the classes `kw`, `fn`, `st`, `ty`, `vr`, `at`, `cm`) and its corresponding tab in `index.html` with `data-file`.
+- **Add a control**: the input in `index.html`, its reading in `readForm()` (`js/app.js`), and the key it generates in `buildSettings()` (`js/settings.js`).
 
-## Limitaciones conocidas
+## Known limitations
 
-- Las fuentes del selector se renderizan solo si están instaladas en el sistema; si no, el navegador cae a la monoespaciada por defecto.
-- El preview de sintaxis usa un resaltado propio simplificado, no las gramáticas TextMate reales, así que casos exóticos de tokenización pueden diferir ligeramente del resultado en VS Code.
-- El gutter no renumera las líneas cuando word wrap parte una línea larga, igual que tampoco lo hace el número lógico de línea en VS Code.
+- The fonts in the selector only render if they're installed on the system; otherwise, the browser falls back to the default monospace font.
+- The syntax preview uses its own simplified highlighting, not the real TextMate grammars, so exotic tokenization cases may differ slightly from the result in VS Code.
+- The gutter doesn't renumber lines when word wrap splits a long line — the same way the logical line number doesn't in VS Code either.
