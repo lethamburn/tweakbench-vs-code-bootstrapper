@@ -355,6 +355,14 @@ select {
 
 .status .right { margin-left: auto; display: flex; gap: 14px; }
 
+.status .credit {
+  color: var(--dim);
+  text-decoration: none;
+  opacity: 0.6;
+}
+
+.status .credit:hover { opacity: 1; color: var(--text); }
+
 .toast {
   position: fixed;
   bottom: 44px;
